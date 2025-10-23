@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en" style="scroll-behavior: smooth;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduBot - Your AI-Powered Study Companion</title>
+    <!-- Load Tailwind CSS for responsive, modern styling --><script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Styles for a soothing, modern look */
+        :root {
+            --primary-color: #4f46e5; /* Indigo-600 (Calm Blue/Purple) */
+            --secondary-color: #2dd4bf; /* Teal-400 (Muted positive green) */
+            --bg-color: #f0f9ff; /* Sky-50 (Soothing background) */
+            --card-color: #ffffff;
+            --danger-color: #f43f5e; /* Rose-500 (Softer red) */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: #1f2937; /* Dark Gray for readability */
+        }
+
+        /* Hero Section Gradient Background for modern look */
+        #home {
+            background: linear-gradient(180deg, var(--card-color) 0%, var(--bg-color) 100%);
+        }
+
+        .section-padding {
+            padding-top: 5rem;
+            padding-bottom: 5rem;
+            min-height: 80vh;
+        }
+
+        /* Container for scrollable sections */
+        .main-container {
+            display: block;
+        }
+
+        /* Full-page section (Account & Chat) */
+        .full-page-section {
+            display: none;
+            padding-top: 2rem;
+            padding-bottom: 5rem;
+            min-height: 100vh;
+            animation: fadeIn 0.5s ease-out;
+            max-width: 7xl;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+        .full-page-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+
+        /* UI/UX Improvements */
+        .card-effect {
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+            background-color: var(--card-color);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .card-effect:hover {
+            box-shadow: 0 15px 30px -8px rgba(0, 0, 0, 0.1), 0 10px 15px -5px rgba(0, 0, 0, 0.06);
+            transform: translateY(-2px);
+        }
+
+        /* Hero Button Styling */
+        .cta-button {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.5), 0 4px 6px -2px rgba(79, 70, 229, 0.05);
+        }
+
+        /* Custom Tab Styling for Account Dashboard */
+        .tab-button { 
+            border-bottom: 3px solid transparent; 
+            padding: 0.5rem 0.5rem; 
+            color: #4b5563; /* Gray-600 */
+        }
+        .tab-button.active {
+            border-bottom-color: var(--primary-color);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        /* Custom Progress Bar for Analytics */
+        .progress-bar {
+            height: 12px;
+            border-radius: 9999px;
+            background-color: #e5e7eb; /* gray-200 */
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.5s ease-out;
+        }
+        
+        /* Chat UI Styles */
+        #chat .card-effect {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 100px); /* Use available viewport height */
+            padding-bottom: 0; /* Remove bottom padding handled by inner elements */
+        }
+
+        .chat-container {
+            height: 75vh; /* Increased responsive height for better screen fit */
+            flex-grow: 1; /* Allow container to take up remaining vertical space */
+            overflow-y: auto;
+            /* Added padding here since the parent .card-effect bottom padding was removed */
+            padding: 1rem; 
+        }
+
+        .chat-input-area {
+            flex-shrink: 0; /* Prevents input area from shrinking */
+            padding: 1rem; /* Padding for the input box area */
+            background-color: var(--card-color);
+            border-top: 1px solid #e5e7eb; /* Light separator */
+            border-radius: 0 0 1rem 1rem;
+        }
+
+        .chat-message-user {
+            background-color: #e0f2f1; /* Teal-50 */
+            border-bottom-right-radius: 0;
+            margin-left: auto;
+            max-width: 95%; /* INCREASED WIDTH FOR CLARITY */
+            padding: 12px;
+        }
+        .chat-message-bot {
+            background-color: #eef2ff; /* Indigo-50 */
+            border-bottom-left-radius: 0;
+            max-width: 95%; /* INCREASED WIDTH FOR CLARITY */
+            display: flex; /* Enable flex for avatar */
+            align-items: flex-start;
+            padding: 10px;
+        }
+        .bot-avatar {
+            font-size: 24px; /* Size of the robot emoji */
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background-color: var(--secondary-color); /* Teal background */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-right: 8px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--primary-color);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Floating Chat Bubble Button */
+        .chat-bubble-float {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 900; /* Below message box, above everything else */
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-8px);
+            }
+            60% {
+                transform: translateY(-4px);
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Custom Alert Message Box --><div id="message-box" class="p-4 rounded-xl shadow-2xl text-white bg-indigo-600 fixed top-4 right-4 z-[1000] max-w-xs opacity-0 transform translate-x-full transition duration-300 ease-in-out">
+        <p id="message-text" class="font-medium"></p>
+    </div>
+
+    <!-- Header & Navigation --><header class="sticky top-0 z-50 bg-white shadow-lg">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-extrabold text-indigo-600 cursor-pointer">
+                <a href="#home" onclick="navigate('home')"><span class="text-teal-400">&#128218;</span> <strong>EduBot</strong></a>
+            </h1>
+            <div class="hidden md:flex space-x-6 text-base font-medium" id="desktop-nav">
+                <a href="#about" onclick="navigate('about')" class="nav-link text-gray-600 hover:text-indigo-600 transition duration-150">About</a>
+                <a href="#features" onclick="navigate('features')" class="nav-link text-gray-600 hover:text-indigo-600 transition duration-150">Features</a>
+                <a href="#how-it-works" onclick="navigate('how-it-works')" class="nav-link text-gray-600 hover:text-indigo-600 transition duration-150">How It Works</a>
+                <a href="#planner" onclick="navigate('planner')" class="nav-link text-gray-600 hover:text-indigo-600 transition duration-150">Planner</a>
+                <a href="#chat" onclick="navigate('chat')" class="nav-link font-semibold text-teal-400 hover:text-indigo-600 transition duration-150">AI Coach</a>
+                <a href="#" onclick="navigate('account')" class="nav-link text-gray-600 hover:text-indigo-600 transition duration-150">Account</a>
+            </div>
+            <button id="mobile-menu-btn" class="md:hidden text-gray-600 focus:outline-none p-2 rounded-lg hover:bg-gray-100">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+        </nav>
+        <!-- Mobile Menu Overlay --><div id="mobile-menu" class="hidden md:hidden absolute w-full bg-white shadow-lg py-2 transition-all duration-300 ease-in-out">
+            <a href="#home" onclick="navigate('home'); toggleMobileMenu()" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Home</a>
+            <a href="#about" onclick="navigate('about'); toggleMobileMenu()" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">About</a>
+            <a href="#features" onclick="navigate('features'); toggleMobileMenu()" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Features</a>
+            <a href="#how-it-works" onclick="navigate('how-it-works'); toggleMobileMenu()" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">How It Works</a>
+            <a href="#planner" onclick="navigate('planner'); toggleMobileMenu()" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Planner</a>
+            <a href="#chat" onclick="navigate('chat'); toggleMobileMenu()" class="block px-4 py-2 text-gray-800 hover:bg-gray-100 font-semibold text-teal-400">AI Coach</a>
+            <a href="#" onclick="navigate('account'); toggleMobileMenu()" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Account</a>
+            <a href="#blog" onclick="navigate('blog'); toggleMobileMenu()" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Blog</a>
+            <a href="#contact" onclick="navigate('contact'); toggleMobileMenu()" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Contact</a>
+            <a href="#admin-portal" onclick="navigate('admin-portal'); toggleMobileMenu()" class="block px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 border-t mt-2 pt-2">Admin/Teacher Portal (Sim)</a>
+        </div>
+    </header>
+
+    <!-- Main Content Area - Scrollable Sections Wrapper --><main id="main-scroll-content" class="main-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- 1. Home Page (Hero Section) --><section id="home" class="section-padding text-center flex flex-col items-center justify-center pt-24 pb-24">
+            <span class="inline-block py-1 px-4 mb-4 text-xs font-semibold tracking-wider text-white uppercase rounded-full bg-teal-400 shadow-md">
+                Intelligent Study Assistant
+            </span>
+            <h2 class="text-5xl md:text-7xl font-extrabold tracking-tight text-gray-900 leading-tight">
+                <span class="block text-indigo-600">EduBot</span> –
+                <span class="block mt-2">Your AI-Powered Study Companion</span>
+            </h2>
+            <p class="mt-6 text-xl text-gray-600 max-w-3xl mx-auto">
+                Master deep work and achieve academic excellence by detecting and minimizing distractions in real-time.
+            </p>
+            <div class="mt-12 flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                <a href="#planner" class="cta-button bg-indigo-600 text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-indigo-700 transition duration-300">
+                    Plan Your Session
+                </a>
+                <a href="#" onclick="navigate('account')" class="cta-button bg-white text-indigo-600 border-2 border-indigo-600 px-8 py-4 rounded-full font-bold text-lg hover:bg-indigo-50 transition duration-300">
+                    View Dashboard
+                </a>
+            </div>
+        </section>
+
+        <!-- 2. About Page --><section id="about" class="section-padding bg-white rounded-2xl card-effect mb-12">
+            <h2 class="text-4xl font-bold text-gray-900 mb-12 border-b-4 border-teal-400 inline-block pb-1">About EduBot</h2>
+
+            <!-- Problem Statement --><div class="p-8 rounded-xl bg-gray-50 border border-gray-200 mb-8">
+                <h3 class="text-2xl font-semibold text-indigo-600 mb-4 flex items-center">
+                    <svg class="w-6 h-6 mr-3 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    The Problem
+                </h3>
+                <p class="text-gray-700">Digital learning is plagued by distractions, leading to reduced focus, screen fatigue, and suboptimal academic performance. Students, especially those without constant supervision, need a tool to actively coach them into better study habits. EduBot addresses this by monitoring attention decay in real-time.</p>
+            </div>
+
+            <!-- Vision, Mission, and Users --><div class="grid md:grid-cols-3 gap-8">
+                <div class="p-6 rounded-xl border border-indigo-100 bg-indigo-50 shadow-sm">
+                    <h4 class="text-xl font-bold text-teal-400 mb-2">Vision</h4>
+                    <p class="text-sm text-gray-600">To provide personalized attention monitoring globally, making deep focus achievable for every student, regardless of resources.</p>
+                </div>
+                <div class="p-6 rounded-xl border border-indigo-100 bg-indigo-50 shadow-sm">
+                    <h4 class="text-xl font-bold text-indigo-600 mb-2">Mission</h4>
+                    <p class="text-sm text-gray-600">To deliver real-time, constructive AI feedback that empowers users to build discipline, improve concentration, and maximize learning outcomes.</p>
+                </div>
+                <div class="p-6 rounded-xl border border-indigo-100 bg-indigo-50 shadow-sm">
+                    <h4 class="text-xl font-bold text-gray-800 mb-2">Target Users</h4>
+                    <ul class="list-disc list-inside text-sm text-gray-600">
+                        <li>Self-Learners & Independent Students</li>
+                        <li>Rural & Underserved Students</li>
+                        <li>Guardians monitoring study habits</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Features Page --><section id="features" class="section-padding">
+            <h2 class="text-4xl font-bold text-gray-900 mb-12 text-center">Core Features</h2>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+
+                <!-- Feature 1: Focus Detection --><div class="card-effect p-8 rounded-2xl border-t-8 border-indigo-600">
+                    <h3 class="text-2xl font-bold text-indigo-600 mb-3 flex items-center"><span class="mr-3 text-2xl">&#128064;</span> Focus Detection</h3>
+                    <p class="text-gray-600">Utilizes AI logic (simulated eye tracking and presence sensing) via the device camera to determine student attention levels in real-time.</p>
+                </div>
+
+                <!-- Feature 2: Pomodoro Timer --><div class="card-effect p-8 rounded-2xl border-t-8 border-teal-400">
+                    <h3 class="text-2xl font-bold text-teal-400 mb-3 flex items-center"><span class="mr-3 text-2xl">&#9200;</span> Pomodoro Timer + Alerts</h3>
+                    <p class="text-gray-600">Built-in productivity timer (e.g., 25 min work, 5 min break) with gentle visual and auditory alerts to maintain study rhythm.</p>
+                </div>
+
+                <!-- Feature 3: Motivational Feedback --><div class="card-effect p-8 rounded-2xl border-t-8 border-yellow-500">
+                    <h3 class="text-2xl font-bold text-yellow-600 mb-3 flex items-center"><span class="mr-3 text-2xl">&#127942;</span> Motivational Feedback</h3>
+                    <p class="text-gray-600">Provides personalized, positive reinforcement messages when focus is maintained, and constructive tips when distractions occur.</p>
+                </div>
+
+                <!-- Feature 4: Guardian Notifications --><div class="card-effect p-8 rounded-2xl border-t-8 border-indigo-700">
+                    <h3 class="text-2xl font-bold text-indigo-700 mb-3 flex items-center"><span class="mr-3 text-2xl">&#128187;</span> Guardian Notifications</h3>
+                    <p class="text-gray-600">Optional integration to send summary reports and high-level distraction alerts to parents or guardians (Simulated data).</p>
+                </div>
+
+                <!-- Feature 5: Offline Privacy Mode --><div class="card-effect p-8 rounded-2xl border-t-8 border-purple-700">
+                    <h3 class="text-2xl font-bold text-purple-700 mb-3 flex items-center"><span class="mr-3 text-2xl">&#128274;</span> Offline Privacy Mode</h3>
+                    <p class="text-gray-600">Core focus detection and logging logic runs locally on the device, ensuring privacy and allowing use without internet.</p>
+                </div>
+
+                <!-- Future Scope: Emotion Detection --><div class="card-effect p-8 rounded-2xl border-t-8 border-gray-400 opacity-80">
+                    <h3 class="text-2xl font-bold text-gray-600 mb-3 flex items-center"><span class="mr-3 text-2xl">&#128522;</span> Emotion Detection (Future)</h3>
+                    <p class="text-gray-600">Planned feature to detect signs of frustration or fatigue to dynamically adjust session pacing or recommend immediate mental breaks.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. How It Works Page --><section id="how-it-works" class="section-padding bg-white rounded-2xl card-effect mb-12">
+            <h2 class="text-4xl font-bold text-gray-900 mb-12 border-b-4 border-indigo-600 inline-block pb-1">How It Works</h2>
+
+            <div class="space-y-12">
+                <!-- Step-by-Step Flow --><div class="p-8 rounded-xl bg-gray-50 border border-gray-200">
+                    <h3 class="text-2xl font-semibold text-indigo-600 mb-6">The 4-Step Focus Cycle</h3>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="p-4 border-l-4 border-indigo-500 bg-indigo-50 rounded-lg shadow-sm">
+                            <p class="text-sm font-bold text-indigo-700 mb-1">STEP 1</p>
+                            <p class="font-semibold text-lg">Start Session</p>
+                            <p class="text-sm text-gray-600">User defines the study goal and activates the monitoring service.</p>
+                        </div>
+                        <div class="p-4 border-l-4 border-teal-400 bg-teal-50 rounded-lg shadow-sm">
+                            <p class="text-sm font-bold text-teal-600 mb-1">STEP 2</p>
+                            <p class="font-semibold text-lg">Real-time Monitoring</p>
+                            <p class="text-sm text-gray-600">AI processes data points for eye tracking, head pose, and presence sensing.</p>
+                        </div>
+                        <div class="p-4 border-l-4 border-yellow-500 bg-yellow-50 rounded-lg shadow-sm">
+                            <p class="text-sm font-bold text-yellow-600 mb-1">STEP 3</p>
+                            <p class="font-semibold text-lg">Adaptive Feedback</p>
+                            <p class="text-sm text-gray-600">Motivational messages or distraction alerts are provided based on the calculated focus level.</p>
+                        </div>
+                        <div class="p-4 border-l-4 border-purple-500 bg-purple-50 rounded-lg shadow-sm">
+                            <p class="text-sm font-bold text-purple-700 mb-1">STEP 4</p>
+                            <p class="font-semibold text-lg">Log & Report</p>
+                            <p class="text-sm text-gray-600">Metrics are recorded and summarized in the Account Dashboard.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Logic Explanation --><div class="p-8 rounded-xl bg-gray-50 border border-gray-200">
+                    <h3 class="text-2xl font-semibold text-teal-400 mb-4">AI Logic: Detection Overview</h3>
+                    <p class="text-gray-600">EduBot's monitoring system processes visual inputs (simulated data) to determine user attention. The core intelligence focuses on privacy and efficiency.</p>
+                    <ul class="list-disc list-inside text-gray-700 mt-4 space-y-2">
+                        <li><strong>Core Principle:</strong> Lightweight, locally run model (hypothetically, to ensure privacy).</li>
+                        <li><strong>Data Points:</strong> Eye Gaze, Head Rotation (Yaw/Pitch), Face Presence, and Movement.</li>
+                        <li><strong>Privacy:</strong> Crucially, this system runs locally, ensuring data protection and offline functionality.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 5. Session Planner --><section id="planner" class="section-padding bg-white rounded-2xl card-effect mb-12">
+            <h2 class="text-4xl font-bold text-gray-900 mb-12 border-b-4 border-teal-400 inline-block pb-1">Focus Session Planner</h2>
+
+            <div class="max-w-3xl mx-auto p-8 bg-gray-50 rounded-xl shadow-inner border border-gray-200">
+                <p class="text-lg text-gray-700 mb-6">Plan your session details before you start monitoring for better focus results.</p>
+                <form onsubmit="handlePlannerSubmit(event)">
+                    <div class="mb-6">
+                        <label for="session-topic" class="block text-sm font-semibold text-gray-700 mb-2">Subject / Task Focus</label>
+                        <input type="text" id="session-topic" name="topic" placeholder="e.g., Calculus Problem Set, History Reading" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-6 mb-8">
+                        <div>
+                            <label for="duration" class="block text-sm font-semibold text-gray-700 mb-2">Planned Duration (Minutes)</label>
+                            <input type="number" id="duration" name="duration" value="60" min="5" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required>
+                        </div>
+                        <div>
+                            <label for="timer-mode" class="block text-sm font-semibold text-gray-700 mb-2">Timer Mode</label>
+                            <select id="timer-mode" name="mode" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required>
+                                <option value="pomodoro">Pomodoro (25/5)</option>
+                                <option value="continuous">Continuous Focus</option>
+                                <option value="break">Short Break (10 mins)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-indigo-600 text-white px-6 py-3 rounded-xl font-bold text-lg hover:bg-indigo-700 transition duration-300 shadow-md">
+                        Start Planned Session (Simulated)
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 9. Blog Page --><section id="blog" class="section-padding">
+            <h2 class="text-4xl font-bold text-gray-900 mb-12 text-center">Insights & Study Tips Blog</h2>
+
+            <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-8 p-6 bg-white rounded-2xl card-effect">
+                <!-- Article 1 --><article class="p-6 rounded-xl border border-gray-200 hover:shadow-lg transition duration-300 cursor-pointer">
+                    <h3 class="text-xl font-bold text-indigo-600 mb-2">Mastering Deep Work: 5 Techniques</h3>
+                    <p class="text-sm text-gray-500 mb-3">By Dr. Anna Chen | Oct 20, 2025</p>
+                    <p class="text-gray-700 line-clamp-3">Deep work is the ability to focus without distraction on a cognitively demanding task. It’s a skill that requires training, and EduBot is your personal coach...</p>
+                    <a href="#" class="text-teal-400 hover:underline mt-3 inline-block font-medium">Read Article &rarr;</a>
+                </article>
+
+                <!-- Article 2 --><article class="p-6 rounded-xl border border-gray-200 hover:shadow-lg transition duration-300 cursor-pointer">
+                    <h3 class="text-xl font-bold text-teal-400 mb-2">Screen Fatigue: Healthy Break Alerts</h3>
+                    <p class="text-sm text-gray-500 mb-3">By Marcus Hill | Sep 15, 2025</p>
+                    <p class="text-gray-700 line-clamp-3">Extended screen time can lead to digital eye strain. Our Pomodoro alerts enforce crucial breaks to help you follow the recommended 20-20-20 rule...</p>
+                    <a href="#" class="text-teal-400 hover:underline mt-3 inline-block font-medium">Read Article &rarr;</a>
+                </article>
+
+                <!-- Article 3 --><article class="p-6 rounded-xl border border-gray-200 hover:shadow-lg transition duration-300 cursor-pointer">
+                    <h3 class="text-xl font-bold text-indigo-600 mb-2">Multilingual Packet Processing Power</h3>
+                    <p class="text-sm text-gray-500 mb-3">By The EduBot Team | Aug 1, 2025</p>
+                    <p class="text-gray-700 line-clamp-3">For users operating across language modules, timely, localized feedback packets are critical for high-fidelity data retention and comprehension...</p>
+                    <a href="#" class="text-teal-400 hover:underline mt-3 inline-block font-medium">Read Article &rarr;</a>
+                </article>
+            </div>
+        </section>
+
+        <!-- 10. Contact Page --><section id="contact" class="section-padding bg-white rounded-2xl card-effect mb-12">
+            <h2 class="text-4xl font-bold text-gray-900 mb-12 border-b-4 border-indigo-600 inline-block pb-1">Get in Touch & Support</h2>
+
+            <div class="grid md:grid-cols-2 gap-12">
+                <!-- Feedback Form --><div class="p-8 rounded-xl bg-gray-50 shadow-inner border border-gray-200">
+                    <h3 class="text-2xl font-semibold text-indigo-600 mb-6">Send Us Feedback</h3>
+                    <form onsubmit="handleFormSubmit(event)">
+                        <div class="mb-4">
+                            <label for="contact-name" class="block text-sm font-semibold text-gray-700 mb-1">Name</label>
+                            <input type="text" id="contact-name" name="name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required>
+                        </div>
+                        <div class="mb-4">
+                            <label for="contact-email" class="block text-sm font-semibold text-gray-700 mb-1">Email</label>
+                            <input type="email" id="contact-email" name="email" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required>
+                        </div>
+                        <div class="mb-6">
+                            <label for="contact-message" class="block text-sm font-semibold text-gray-700 mb-1">Message</label>
+                            <textarea id="contact-message" name="message" rows="4" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-teal-600 text-white px-6 py-3 rounded-xl font-bold text-lg hover:bg-teal-700 transition duration-300 shadow-md">
+                            Submit Feedback
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Info and FAQs --><div class="space-y-8">
+                    <!-- Contact Info --><div class="p-8 rounded-xl card-effect border-l-4 border-teal-400 bg-gray-50">
+                        <h3 class="text-2xl font-semibold text-teal-600 mb-4">Contact Information</h3>
+                        <p class="text-gray-700 mb-2 font-medium"><strong>Email:</strong> support@edubot.com</p>
+                        <p class="text-gray-700 mb-2 font-medium"><strong>Support Line:</strong> +1 (555) 123-4567</p>
+                        <p class="text-sm text-gray-500 mt-4">We aim to respond within 24 hours for all inquiries.</p>
+                    </div>
+
+                    <!-- FAQs Section --><div class="p-8 rounded-xl card-effect border-l-4 border-indigo-600 bg-gray-50">
+                        <h3 class="text-2xl font-semibold text-gray-900 mb-4">Frequently Asked Questions</h3>
+                        <div class="space-y-4">
+                            <!-- FAQ 1 --><div class="border-b border-gray-300">
+                                <div class="accordion-header flex justify-between items-center py-3" onclick="toggleFAQ('faq1')">
+                                    <span class="font-medium text-gray-800">Is EduBot collecting my video data?</span>
+                                    <span id="faq1-icon" class="text-indigo-600 font-bold text-xl">+</span>
+                                </div>
+                                <div id="faq1-content" class="accordion-content px-1 text-gray-600">
+                                    <p>No. In the <strong>Offline Privacy Mode</strong>, all detection logic runs locally on your computer. Video frames are processed in real-time and immediately discarded. No video leaves your device unless you opt into a guardian-monitoring service.</p>
+                                </div>
+                            </div>
+                            <!-- FAQ 2 --><div class="border-b border-gray-300">
+                                <div class="accordion-header flex justify-between items-center py-3" onclick="toggleFAQ('faq2')">
+                                    <span class="font-medium text-gray-800">What devices are supported?</span>
+                                    <span id="faq2-icon" class="text-indigo-600 font-bold text-xl">+</span>
+                                </div>
+                                <div id="faq2-content" class="accordion-content px-1 text-gray-600">
+                                    <p>Any modern computer (laptop or desktop) with a stable webcam and a modern browser (Chrome, Firefox, Edge, Safari) is supported. Performance scales with processor speed.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 11. Admin/Teacher Portal (Simulated - Hidden Access) --><section id="admin-portal" class="section-padding bg-gray-100 text-gray-800 rounded-2xl shadow-2xl border-2 border-gray-300">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-4xl font-bold mb-8 border-b-4 border-indigo-500 inline-block pb-1">Simulated Admin/Teacher Portal</h2>
+                <p class="text-gray-600 mb-8">This portal provides a simulated high-level view for educators to monitor class engagement trends and send encouraging messages to students flagged for low focus.</p>
+
+                <div class="grid md:grid-cols-3 gap-6 mb-12">
+                    <!-- Metrics --><div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-indigo-500">
+                        <p class="text-sm text-gray-500">Active Students</p>
+                        <p class="text-3xl font-bold text-indigo-600 mt-1">45 / 50</p>
+                        <p class="text-sm text-gray-500">Currently in a session</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-yellow-500">
+                        <p class="text-sm text-gray-500">Average Class Focus Rate</p>
+                        <p class="text-3xl font-bold text-yellow-600 mt-1">78%</p>
+                        <p class="text-sm text-gray-500">Last 24 Hours</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-rose-500">
+                        <p class="text-sm text-gray-500">High Distraction Alerts</p>
+                        <p class="text-3xl font-bold text-rose-600 mt-1">3 Students</p>
+                        <p class="text-sm text-gray-500">Flagged for low concentration</p>
+                    </div>
+                </div>
+
+                <div class="p-8 rounded-xl bg-white shadow-inner border border-gray-200">
+                    <h3 class="text-2xl font-semibold text-gray-900 mb-4">View Student Logs & Send Messages</h3>
+                    <div class="space-y-4">
+                        <!-- Student Log 1 --><div class="border border-gray-300 p-4 rounded-lg flex justify-between items-center hover:bg-gray-100 transition">
+                            <div>
+                                <p class="font-semibold text-lg text-gray-800">Student: David R.</p>
+                                <p class="text-sm text-gray-500">Focus Score: 68% | Last Session: 3 PM, Tuesday</p>
+                            </div>
+                            <button onclick="showAlert('Motivational message sent to David R.!')" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-indigo-500 transition shadow-md">
+                                Send Motivation
+                            </button>
+                        </div>
+                        <!-- Student Log 2 (Lalitha) --><div class="border border-gray-300 p-4 rounded-lg flex justify-between items-center hover:bg-gray-100 transition">
+                            <div>
+                                <p class="font-semibold text-lg text-gray-800">Student: Lalitha</p>
+                                <p class="text-sm text-gray-500">Focus Score: 89% | Last Session: Today, 10 AM</p>
+                            </div>
+                            <button onclick="showAlert('Motivational message sent to Lalitha!')" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-indigo-500 transition shadow-md">
+                                Send Motivation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <!-- FULL PAGE SECTIONS (Account & Chat are now full-page) -->
+    
+    <!-- 6. AI Study Coach (LIVE CHATBOT) --><section id="chat" class="full-page-section">
+        <div class="card-effect p-8 sm:p-12 rounded-2xl border-2 border-teal-400/50">
+            <h2 class="text-4xl font-bold text-gray-900 mb-6 border-b-4 border-teal-400 inline-block pb-1">AI Study Coach</h2>
+            
+            <div class="max-w-4xl mx-auto flex flex-col h-full">
+                <div class="bg-gray-50 p-6 rounded-xl border border-indigo-200 shadow-inner mb-6 flex-shrink-0">
+                    <p class="text-lg text-indigo-600 font-semibold mb-2">Welcome to your personal AI Coach!</p>
+                    <p class="text-gray-700 text-sm">Ask me any question about your study topics, get detailed explanations, or discuss study strategies (e.g., "Explain how photosynthesis works?").</p>
+                </div>
+                
+                <div id="chat-messages" class="chat-container space-y-4 p-4 mb-6 border border-gray-300 rounded-xl">
+                    <!-- Initial Bot Message -->
+                    <div class="p-3 rounded-xl chat-message-bot shadow-md">
+                         <div class="bot-avatar">&#129338;</div> 
+                        <div>
+                            <p class="font-semibold text-indigo-700">EduBot Assistant</p>
+                            <p class="text-gray-800 text-sm mt-1">Hello! I'm now powered by Google's Gemini to provide detailed explanations. What academic question can I help you conquer today?</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Input Form -->
+                <div class="chat-input-area">
+                    <form id="chat-form" onsubmit="handleChatSend(event)" class="flex gap-3">
+                        <input type="text" id="chat-input" placeholder="Type your question here..." class="flex-grow p-3 border border-gray-300 rounded-xl focus:ring-indigo-500 focus:border-indigo-500" required>
+                        <button type="submit" id="chat-send-btn" class="flex-shrink-0 bg-indigo-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-indigo-700 transition duration-300 shadow-md">
+                            Send
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Account Page (Lalitha's Gamified Dashboard) --><section id="account" class="full-page-section">
+        <div class="card-effect p-8 sm:p-12 rounded-2xl border-2 border-teal-400/50">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-6 mb-8 border-b border-gray-200 pb-6">
+                 <div class="w-20 h-20 sm:w-24 sm:h-24 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 text-4xl sm:text-5xl font-extrabold border-4 border-indigo-600 shadow-lg">L</div>
+                 <div>
+                    <p class="text-xl text-gray-500 font-medium">Student Dashboard</p>
+                    <h2 class="text-3xl sm:text-5xl font-extrabold text-gray-900">Welcome back, Lalitha!</h2>
+                    <p class="text-lg text-teal-500 font-semibold italic mt-2">"The only way to do great work is to love what you do."</p>
+                 </div>
+            </div>
+            
+            <!-- Gamification Metrics --><div class="grid sm:grid-cols-3 gap-6 mb-12">
+                <div class="bg-yellow-50 p-6 rounded-xl shadow-md border-l-4 border-yellow-600">
+                    <p class="text-sm text-gray-600">Focus Points Earned</p>
+                    <p class="text-4xl font-bold text-yellow-700 mt-1">4,250</p>
+                    <p class="text-xs text-gray-500 font-semibold mt-1">Next: Focus Master Badge @ 5,000</p>
+                </div>
+                <div class="bg-teal-50 p-6 rounded-xl shadow-md border-l-4 border-teal-600">
+                    <p class="text-sm text-gray-600">Current Streak</p>
+                    <p class="text-4xl font-bold text-teal-700 mt-1">14 Days</p>
+                    <p class="text-xs text-gray-500 font-semibold mt-1">Keep the momentum going!</p>
+                </div>
+                <div class="bg-indigo-50 p-6 rounded-xl shadow-md border-l-4 border-indigo-600">
+                    <p class="text-sm text-gray-600">Badges Unlocked</p>
+                    <p class="text-4xl font-bold text-indigo-700 mt-1">5 Badges</p>
+                    <p class="text-xs text-gray-500 font-semibold mt-1">Student, Pomodoro Pro, Early Bird</p>
+                </div>
+            </div>
+
+            <!-- Dashboard Tabs --><div class="p-4 sm:p-8 rounded-xl bg-gray-50 border border-indigo-300 shadow-inner">
+                <div class="flex border-b border-gray-300 mb-6 mt-4 overflow-x-auto">
+                    <button id="tab-log" class="tab-button active px-4 py-2 mr-4 transition duration-150" onclick="showAccountTab('log')">Activity Log</button>
+                    <button id="tab-analytics" class="tab-button px-4 py-2 mr-4 transition duration-150" onclick="showAccountTab('analytics')">Analytics Summary</button>
+                    <button id="tab-guardian" class="tab-button px-4 py-2 mr-4 transition duration-150" onclick="showAccountTab('guardian')">Oversight Report (Parent)</button>
+                </div>
+
+                <!-- 1. Activity Log Tab --><div id="account-tab-log" class="account-tab-content">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6">Recent Sessions Log</h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-300 border border-gray-200 rounded-lg overflow-hidden">
+                            <thead class="bg-gray-200">
+                                <tr>
+                                    <th class="px-3 sm:px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Date/Time</th>
+                                    <th class="px-3 sm:px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Duration</th>
+                                    <th class="px-3 sm:px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Focus Rate</th>
+                                    <th class="px-3 sm:px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Points</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200 text-sm">
+                                <tr class="hover:bg-indigo-50">
+                                    <td class="px-3 sm:px-6 py-4 whitespace-nowrap">Today, 10:00 AM</td>
+                                    <td class="px-3 sm:px-6 py-4 whitespace-nowrap">45 mins</td>
+                                    <td class="px-3 sm:px-6 py-4 whitespace-nowrap"><span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-teal-100 text-teal-800">89%</span></td>
+                                    <td class="px-3 sm:px-6 py-4 whitespace-nowrap text-teal-600 font-bold">+180</td>
+                                </tr>
+                                <tr class="hover:bg-indigo-50">
+                                    <td class="px-3 sm:px-6 py-4 whitespace-nowrap">Yesterday, 3:30 PM</td>
+                                    <td class="px-3 sm:px-6 py-4 whitespace-nowrap">90 mins</td>
+                                    <td class="px-3 sm:px-6 py-4 whitespace-nowrap"><span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">72%</span></td>
+                                    <td class="px-3 sm:px-6 py-4 whitespace-nowrap text-teal-600 font-bold">+290</td>
+                                </tr>
+                                <tr class="hover:bg-indigo-50">
+                                    <td class="px-3 sm:px-6 py-4 whitespace-nowrap">Mon, 9:00 AM</td>
+                                    <td class="px-3 sm:px-6 py-4 whitespace-nowrap">25 mins</td>
+                                    <td class="px-3 sm:px-6 py-4 whitespace-nowrap"><span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-teal-100 text-teal-800">95%</span></td>
+                                    <td class="px-3 sm:px-6 py-4 whitespace-nowrap text-teal-600 font-bold">+120</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 2. Analytics Summary Tab --><div id="account-tab-analytics" class="account-tab-content hidden">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6">Performance Analytics</h3>
+                    <p class="text-gray-600 mb-6">Visual breakdown of focus trends and performance metrics for optimization.</p>
+                    
+                    <div class="space-y-6">
+                        <!-- Metric 1: Focus Rate Breakdown --><div class="p-4 bg-white rounded-lg border border-indigo-200 shadow-sm">
+                            <p class="font-semibold text-indigo-600 mb-2">Focus Rate Distribution (Last 7 Days)</p>
+                            <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                <span>High Focus (80%+)</span>
+                                <span>65%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 65%; background-color: var(--secondary-color);"></div>
+                            </div>
+                            
+                            <div class="flex justify-between text-sm text-gray-600 mt-3 mb-1">
+                                <span>Moderate Focus (50%-79%)</span>
+                                <span>25%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 25%; background-color: #fbbf24;"></div>
+                            </div>
+                            
+                            <div class="flex justify-between text-sm text-gray-600 mt-3 mb-1">
+                                <span>Low Focus (&lt;50%)</span>
+                                <span>10%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 10%; background-color: var(--danger-color);"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Metric 2: Peak Productivity Time --><div class="p-4 bg-white rounded-lg border border-teal-200 shadow-sm">
+                            <p class="font-semibold text-teal-600 mb-2">Peak Productivity Window</p>
+                            <p class="text-3xl font-bold text-indigo-600">09:00 - 12:00 (AM)</p>
+                            <p class="text-sm text-gray-500 mt-1">Recommendation: Schedule cognitively demanding tasks during this window.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Guardian Report Tab --><div id="account-tab-guardian" class="account-tab-content hidden">
+                    <h3 class="text-2xl font-bold text-indigo-600 mb-6">Oversight Report: Parent/Guardian View</h3>
+                    <p class="text-gray-600 mb-6">Data summary for authorized guardian access. Switch between time frames below.</p>
+                    
+                    <!-- Tab Controls (re-used logic) --><div class="flex border-b border-gray-300 mb-6 mt-4 overflow-x-auto">
+                        <button id="tab-weekly" class="tab-button active px-4 py-2 mr-4 transition duration-150" onclick="showGuardianReport('weekly')">Weekly Summary</button>
+                        <button id="tab-monthly" class="tab-button px-4 py-2 mr-4 transition duration-150" onclick="showGuardianReport('monthly')">Monthly Trend</button>
+                    </div>
+
+                    <!-- Tab Content --><div id="report-weekly" class="report-content">
+                        <p class="text-gray-800 font-semibold mb-3">Focus Report: Last 7 Days (Oct 14 - Oct 21)</p>
+                        <ul class="list-disc list-inside text-gray-700 mt-4 space-y-2 text-sm sm:text-base ml-4">
+                            <li><strong>Total Focus Time:</strong> 15 hours, 40 minutes (<span class="text-teal-600 font-bold">+8%</span> increase).</li>
+                            <li><strong>Average Focus Rate:</strong> 81% (Above Target). Excellent work!</li>
+                            <li><strong>Key Metric:</strong> Distraction alerts highest on Tuesday afternoons.</li>
+                            <li><strong>Recommendation:</strong> Discuss Tuesday schedule or try a creative break mid-afternoon.</li>
+                        </ul>
+                    </div>
+
+                    <div id="report-monthly" class="report-content hidden">
+                        <p class="text-gray-800 font-semibold mb-3">Focus Report: Last 30 Days (October)</p>
+                        <ul class="list-disc list-inside text-gray-700 mt-4 space-y-2 text-sm sm:text-base ml-4">
+                            <li><strong>Total Focus Time:</strong> 62 hours, 10 minutes.</li>
+                            <li><strong>Longest Streak:</strong> 14 consecutive focused days achieved this month.</li>
+                            <li><strong>Peak Study Day:</strong> Saturdays (4+ hours average focus).</li>
+                            <li><strong>Growth:</strong> Lalitha utilized 12 Pomodoro breaks effectively, showing improved self-regulation.</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+    
+    <!-- Floating Chat Bubble Button -->
+    <button id="chat-float-btn" class="chat-bubble-float bg-teal-400 text-white rounded-full shadow-xl hover:bg-teal-500 transition duration-300 flex items-center justify-center">
+        <!-- Chat Icon SVG -->
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+    </button>
+    
+    <!-- Footer --><footer class="bg-gray-800 text-white py-8 mt-0">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm">
+            <p>&copy; 2025 EduBot – Intelligent Focus & Engagement Monitoring Assistant. All rights reserved.</p>
+            <p class="mt-2 text-gray-400">Master your attention. Optimize your learning.</p>
+        </div>
+    </footer>
+
+<script>
+    // Global state variables 
+    let alertTimeout;
+    let chatHistory = [];
+    const chatMessagesContainer = document.getElementById('chat-messages');
+
+    // API Configuration
+    // ======================================================================================
+    // 📢 ACTION REQUIRED: Paste your actual API Key into the empty string below to enable the AI Coach.
+    const API_KEY = "AIzaSyCKFMooG1ahdKhjFMaH8eKUBfScnsED6_4"; // User provided API key
+    // ======================================================================================
+    
+    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${API_KEY}`;
+    const MAX_RETRIES = 3;
+    const INITIAL_DELAY_MS = 1000;
+
+    // --- Core Navigation Logic (Hybrid Mode) ---
+
+    /**
+     * Toggles visibility between scrollable sections and full-page sections.
+     * @param {string} targetId - The ID of the section/page to navigate to.
+     */
+    function navigate(targetId) {
+        const scrollContainer = document.getElementById('main-scroll-content');
+        const fullPageSections = document.querySelectorAll('.full-page-section');
+        const chatFloatBtn = document.getElementById('chat-float-btn');
+
+        const isFullPageSection = (targetId === 'account' || targetId === 'chat'); 
+
+        // 1. Handle Full-Page Views (Account & Chat)
+        if (isFullPageSection) {
+            scrollContainer.style.display = 'none';
+            fullPageSections.forEach(section => {
+                if (section.id === targetId) {
+                    section.classList.add('active');
+                } else {
+                    section.classList.remove('active');
+                }
+            });
+            
+            // Hide floating button when on a full-page view (especially chat)
+            chatFloatBtn.style.display = 'none';
+
+            // Default tab setup for account page
+            if (targetId === 'account') {
+                showAccountTab('log');
+                showGuardianReport('weekly');
+            }
+        } else {
+            // 2. Handle Scrollable Sections
+            scrollContainer.style.display = 'block';
+            fullPageSections.forEach(section => section.classList.remove('active'));
+            
+            // Show floating button on scrollable pages
+            chatFloatBtn.style.display = 'flex';
+            
+            // Smooth scroll to the target section
+            const targetElement = document.getElementById(targetId);
+            if (targetElement) {
+                targetElement.scrollIntoView({ behavior: 'smooth' });
+            } else if (targetId === 'home') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+        
+        // 3. Close mobile menu if open
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (!mobileMenu.classList.contains('hidden')) {
+            mobileMenu.classList.add('hidden');
+        }
+    }
+
+    /**
+     * Toggles the visibility of the mobile navigation menu.
+     */
+    function toggleMobileMenu() {
+        const menu = document.getElementById('mobile-menu');
+        if (menu.classList.contains('hidden')) {
+            menu.classList.remove('hidden');
+        } else {
+            menu.classList.add('hidden');
+        }
+    }
+
+    // --- Utility & Alert Logic ---
+
+    function showAlert(message, duration = 3000) {
+        const box = document.getElementById('message-box');
+        const text = document.getElementById('message-text');
+
+        clearTimeout(alertTimeout);
+        box.classList.remove('translate-x-full');
+        box.classList.add('show'); 
+        box.style.opacity = '1';
+
+        text.textContent = message;
+        
+        alertTimeout = setTimeout(() => {
+            box.classList.remove('show');
+            box.classList.add('translate-x-full');
+            box.style.opacity = '0';
+        }, duration);
+    }
+
+    function handleFormSubmit(event) {
+        event.preventDefault();
+        showAlert('Thank you! Your simulated feedback has been received.', 4000);
+        document.querySelector('#contact form').reset();
+    }
+    
+    function handlePlannerSubmit(event) {
+        event.preventDefault();
+        const topic = document.getElementById('session-topic').value;
+        const duration = document.getElementById('duration').value;
+        const mode = document.getElementById('timer-mode').value;
+        
+        showAlert(`[Session Started] Monitoring activated for '${topic}' (Duration: ${duration}m, Mode: ${mode.toUpperCase()})`, 5000);
+    }
+
+    function toggleFAQ(idPrefix) {
+        const content = document.getElementById(idPrefix + '-content');
+        const icon = document.getElementById(idPrefix + '-icon');
+
+        if (content.classList.contains('open')) {
+            content.classList.remove('open');
+            icon.textContent = '+';
+        } else {
+            content.classList.add('open');
+            icon.textContent = '—';
+        }
+    }
+    
+    /**
+     * Toggles the view between the main Account tabs (Log, Analytics, Guardian).
+     */
+    function showAccountTab(tabId) {
+        const contents = document.querySelectorAll('.account-tab-content');
+        const buttons = document.querySelectorAll('#account .tab-button');
+
+        contents.forEach(content => {
+            content.classList.add('hidden');
+        });
+        document.getElementById(`account-tab-${tabId}`).classList.remove('hidden');
+
+        buttons.forEach(button => {
+            if (button.id === `tab-${tabId}`) {
+                button.classList.add('active');
+            } else {
+                button.classList.remove('active');
+            }
+        });
+        
+        // Ensure Guardian report sub-tabs default to weekly if switching to that main tab
+        if(tabId === 'guardian') {
+            showGuardianReport('weekly');
+        }
+    }
+
+    /**
+     * Toggles the view between Weekly and Monthly reports within the Guardian tab.
+     */
+    function showGuardianReport(reportId) {
+        const reports = document.querySelectorAll('#account-tab-guardian .report-content');
+        const buttons = document.querySelectorAll('#account-tab-guardian .tab-button');
+
+        reports.forEach(report => {
+            if (report.id === `report-${reportId}`) {
+                report.classList.remove('hidden');
+            } else {
+                report.classList.add('hidden');
+            }
+        });
+
+        buttons.forEach(button => {
+            if (button.id === `tab-${reportId}`) {
+                button.classList.add('active');
+            } else {
+                button.classList.remove('active');
+            }
+        });
+    }
+    
+    // --- Chatbot Logic (Gemini API Integration) ---
+
+    function createChatMessage(text, sender, isLoading = false) {
+        const messageDiv = document.createElement('div');
+        messageDiv.classList.add('max-w-3/4', 'p-3', 'rounded-xl', 'shadow-md');
+
+        if (sender === 'user') {
+            messageDiv.classList.add('chat-message-user', 'ml-auto');
+            messageDiv.innerHTML = `<p class="font-semibold text-teal-700">You</p><p class="text-gray-800 text-sm mt-1">${text}</p>`;
+        } else {
+            // Bot message structure with avatar
+            messageDiv.classList.add('chat-message-bot');
+
+            // Content container (text and title)
+            const contentContainer = document.createElement('div');
+            contentContainer.classList.add('flex-grow');
+            
+            // Robot Avatar
+            const avatar = document.createElement('div');
+            avatar.classList.add('bot-avatar');
+            avatar.innerHTML = '&#129338;'; // Cute Robot emoji 🤖
+
+            if (isLoading) {
+                messageDiv.id = 'loading-message';
+                contentContainer.innerHTML = `<div class="flex items-center"><div class="spinner"></div><p class="font-semibold text-indigo-700">EduBot Assistant is thinking...</p></div>`;
+            } else {
+                // Simple replacement of common markdown for display
+                const formattedText = text
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\n/g, '<br>');
+                    
+                contentContainer.innerHTML = `<p class="font-semibold text-indigo-700">EduBot Assistant</p><p class="text-gray-800 text-sm mt-1">${formattedText}</p>`;
+            }
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(contentContainer);
+        }
+
+        chatMessagesContainer.appendChild(messageDiv);
+        chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight; // Auto-scroll
+        return messageDiv;
+    }
+    
+    async function fetchGeminiResponse(userQuery, retryCount = 0) {
+        // Fallback for missing API Key
+        if (!API_KEY) {
+            return "Please enter your Gemini API key in the JavaScript code block to enable the AI Coach.";
+        }
+
+        // System instruction to guide the AI's persona and response style
+        const systemPrompt = "You are EduBot Assistant, an encouraging and highly knowledgeable academic tutor. Provide detailed, well-structured, and helpful explanations to student queries. If the query is about study habits or motivation, act as a personalized coach. Keep your tone supportive and professional. Always use clear explanations.";
+        
+        const payload = {
+            contents: [{ 
+                parts: [{ text: userQuery }] 
+            }],
+            tools: [{ "google_search": {} }],
+            systemInstruction: {
+                parts: [{ text: systemPrompt }]
+            },
+        };
+
+        const headers = {
+            'Content-Type': 'application/json',
+        };
+
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: headers,
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                // If response is 4xx or 5xx, try to parse error message or throw generic error
+                const errorBody = await response.json().catch(() => ({}));
+                const errorMessage = errorBody.error?.message || `API returned status ${response.status}`;
+                throw new Error(errorMessage);
+            }
+
+            const result = await response.json();
+            const candidate = result.candidates?.[0];
+
+            if (candidate && candidate.content?.parts?.[0]?.text) {
+                return candidate.content.parts[0].text;
+            } else {
+                // Handle cases where API returns success but no text content (e.g., blocked prompt)
+                return "I apologize, but I was unable to generate a detailed explanation for that request. Please try rephrasing your question.";
+            }
+
+        } catch (error) {
+            console.error(`Attempt ${retryCount + 1} failed:`, error);
+
+            if (retryCount < MAX_RETRIES - 1) {
+                const delay = INITIAL_DELAY_MS * Math.pow(2, retryCount);
+                await new Promise(resolve => setTimeout(resolve, delay));
+                return fetchGeminiResponse(userQuery, retryCount + 1); // Retry with exponential backoff
+            } else {
+                throw new Error("Failed to get response after multiple retries. Please check the console for details.");
+            }
+        }
+    }
+
+    async function handleChatSend(event) {
+        event.preventDefault();
+        const input = document.getElementById('chat-input');
+        const userMessage = input.value.trim();
+
+        if (userMessage === '') return;
+
+        const sendButton = document.getElementById('chat-send-btn');
+        const form = document.getElementById('chat-form');
+
+        // 1. Display user message and push to history
+        createChatMessage(userMessage, 'user');
+
+        // 2. Clear input and disable elements
+        input.value = '';
+        input.disabled = true;
+        sendButton.disabled = true;
+        sendButton.textContent = 'Sending...';
+        
+        if (!API_KEY) {
+            const errorMessage = "Please enter your Gemini API key in the JavaScript configuration block to enable the AI Coach.";
+            createChatMessage(errorMessage, 'bot');
+            showAlert("API Key Missing! See Chat Coach for details.", 5000);
+            input.disabled = false;
+            sendButton.disabled = false;
+            sendButton.textContent = 'Send';
+            return;
+        }
+
+
+        // 3. Display loading message
+        const loadingMessage = createChatMessage('', 'bot', true);
+
+        try {
+            // 4. Fetch response from Gemini API
+            const botResponseText = await fetchGeminiResponse(userMessage);
+
+            // 5. Update/replace loading message with final response
+            loadingMessage.remove();
+            createChatMessage(botResponseText, 'bot');
+
+        } catch (error) {
+            // 6. Handle error state
+            loadingMessage.remove();
+            const errorMessage = "Sorry, the AI Coach encountered an error or could not provide a detailed explanation. Please check your network or try a different question.";
+            createChatMessage(errorMessage, 'bot');
+            showAlert("Chat error occurred. See console for details.", 5000);
+            
+        } finally {
+            // 7. Re-enable controls
+            input.disabled = false;
+            sendButton.disabled = false;
+            sendButton.textContent = 'Send';
+            input.focus();
+        }
+    }
+
+    // --- Initialization ---
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // 1. Setup mobile menu button listener
+        document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
+        
+        // 2. Setup Floating Chat Button listener
+        document.getElementById('chat-float-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            navigate('chat');
+        });
+
+        // 3. Handle initial load state based on URL hash (default to home/scrollable content)
+        const initialHash = window.location.hash.substring(1) || 'home';
+        if (initialHash === 'account' || initialHash === 'chat') {
+            navigate(initialHash);
+        } else {
+            navigate('home');
+        }
+
+        // 4. Handle hash changes for navigation
+        window.addEventListener('hashchange', () => {
+            const hash = window.location.hash.substring(1) || 'home';
+            navigate(hash);
+        });
+        
+        // 5. Set initial tab for Account Page
+        // This is handled inside navigate('account') but ensure the button visibility is correct on load
+        if (window.location.hash.substring(1) !== 'chat') {
+            document.getElementById('chat-float-btn').style.display = 'flex';
+        } else {
+            document.getElementById('chat-float-btn').style.display = 'none';
+        }
+    });
+</script>
+</body>
+</html>
